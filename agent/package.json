@@ -1,0 +1,16 @@
+{
+  "name": "networkmon-agent",
+  "version": "1.0.0",
+  "description": "Agent ping ICMP untuk Network Monitor Realtime (berjalan di jaringan lokal, tanpa Docker).",
+  "main": "agent.js",
+  "scripts": {
+    "start": "node agent.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "ping": "^0.4.4"
+  }
+}

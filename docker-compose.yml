@@ -1,0 +1,47 @@
+# ============================================================
+# Untuk tes lokal di Windows / deploy ke VPS.
+# Railway TIDAK memakai compose ini — cukup Dockerfile +
+# variabel DATABASE_URL dan AGENT_KEY di dashboard Railway.
+# ============================================================
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    # env_file aman untuk nilai yang mengandung '$' (mis. bcrypt hash) —
+    # tidak melalui interpolasi docker-compose.
+    env_file:
+      - .env
+    environment:
+      # Variabel MARIADB_* dibaca dari .env (env_file di atas);
+      # environment di sini hanya menjamin variabel diteruskan ke container.
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-networkreal}
+      MARIADB_USER: ${MARIADB_USER:-networkmon}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    # env_file: semua variabel .env (DATABASE_URL, AGENT_KEY, SESSION_SECRET,
+    # ADMIN_USER, ADMIN_PASS_HASH) dimuat apa adanya — aman untuk '$' di
+    # bcrypt hash karena tidak diinterpolasi oleh docker-compose.
+    env_file:
+      - .env
+    environment:
+      # DATABASE_URL di .env menunjuk ke host 'db' (nama service).
+      DATABASE_URL: ${DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

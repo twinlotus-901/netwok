@@ -18,6 +18,7 @@
     }
     *{box-sizing:border-box}
     body{font-family:Arial, Helvetica, sans-serif;margin:0;background:var(--bg);color:var(--text)}
+    .layout-body{margin-left:220px}
     header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;justify-content:space-between}
     header h1{font-size:16px;margin:0}
     header a{color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:8px 10px;border-radius:10px;background:#0f1733}
@@ -25,56 +26,116 @@
     .main{flex:1;display:flex;align-items:center;justify-content:center;padding:14px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
     #graph{width:min(900px,100%);height:640px}
-    .sidebar{width:320px;max-width:92vw;padding:14px}
-    .sidebar h2{font-size:14px;margin:0 0 10px;color:var(--muted)}
-    .detail{padding:12px;border-radius:12px;white-space:pre-wrap;min-height:120px;background:#0f1733;border:1px dashed var(--border);color:var(--text);font-size:13px;line-height:1.5}
+    .side-panel{width:340px;max-width:92vw;padding:14px;display:flex;flex-direction:column;gap:14px}
+    .side-panel h2{font-size:14px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .info-card{padding:14px}
+    .info-card table{width:100%;border-collapse:collapse;font-size:13px}
+    .info-card th,.info-card td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    .info-card th{color:var(--muted);font-weight:600;font-size:12px;width:80px;white-space:nowrap}
+    .info-card td{word-break:break-word}
+    .info-card tr:last-child th,.info-card tr:last-child td{border-bottom:none}
+    .info-card .empty{text-align:center;color:var(--muted);padding:14px;font-style:italic}
+    .latency-chart-wrap{width:100%}
+    .latency-chart-wrap canvas{width:100%;height:110px;display:block;background:#0f1733;border:1px solid var(--border);border-radius:8px}
+    .cable-options{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
+    .cable-options label{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer}
+    .cable-actions{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .btn{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#1f2b55;color:var(--text);cursor:pointer;font-size:13px}
+    .btn:hover{background:#25336a}
     .hint{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.4}
     .status-badge{display:inline-block;padding:4px 8px;border-radius:999px;font-weight:700;font-size:12px}
     .status-badge.online{background:rgba(38,208,124,.15);color:var(--online);border:1px solid rgba(38,208,124,.35)}
     .status-badge.offline{background:rgba(255,77,77,.15);color:var(--offline);border:1px solid rgba(255,77,77,.35)}
     .status-badge.warning{background:rgba(242,201,76,.15);color:var(--warning);border:1px solid rgba(242,201,76,.35)}
-    .row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-    .k{color:var(--muted);font-size:12px}
     .btn-danger{background:#5c1a1a;border-color:#8a2e2e;color:var(--text);padding:8px 10px;border-radius:10px;border:1px solid var(--border);cursor:pointer}
+    /* Sidebar kiri bersama (copy dari style.css karena style ini halaman sendiri) */
     .btn-danger:hover{background:#7a2222}
+    .agent-banner{display:none;background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.4);border-left:4px solid var(--offline);border-radius:10px;padding:12px 16px;margin:14px;font-size:13px}
+    .agent-banner .agent-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--offline);margin-right:8px}
   </style>
 </head>
 <body>
+<div id="sidebar" class="sidebar">
+  <div class="sidebar-brand">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#26d07c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg>
+    <div>
+      <span class="brand-name">NetMon</span>
+      <span class="brand-sub">Network Monitor</span>
+    </div>
+  </div>
+  <nav class="sidebar-menu">
+    <a href="/index.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>Dashboard</span>
+    </a>
+    <a href="/topology.html" class="active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 6.5 17M12 11.5l5.5 5.5"/></svg>
+      <span>Topology</span>
+    </a>
+    <a href="/alert.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v4l-1.6 3.2a1 1 0 0 0 .9 1.8h13.4a1 1 0 0 0 .9-1.8L18 13V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+      <span>Alert</span>
+    </a>
+  </nav>
+  <div class="sidebar-foot">
+    <div><span class="agent-dot offline" id="sidebarAgentDot"></span><span id="sidebarAgentText">Agent: memuat...</span></div>
+    <div>Perangkat: <strong id="sidebarDeviceCount">-</strong></div>
+  </div>
+</div>
+
+<div class="layout-body">
 <header>
   <h1>Topology - Network Monitor</h1>
   <div style="display:flex;gap:12px;align-items:center;">
     <span id="liveBadge" class="status-badge online">LIVE</span>
     <span id="liveMeta" style="font-size:12px;color:var(--muted);font-family:monospace">00:00:00</span>
+    <span id="authArea" class="auth-area"></span>
     <a href="/index.html">← Kembali ke Index</a>
   </div>
 </header>
+
+<div id="agentBanner" class="agent-banner">
+  <span class="agent-dot"></span>
+  <strong>Agent offline</strong> — data status tidak terbaru. Agent di jaringan lokal tidak melapor ke server.
+</div>
 
 <div class="layout">
   <div class="main">
     <div class="card" style="padding:12px;width:100%;">
       <div id="graph"></div>
   </div>
-  <aside class="sidebar">
-    <h2>Informasi Perangkat</h2>
-    <div class="detail" id="detailPanel">Klik node pada diagram untuk melihat detail perangkat.</div>
+  <aside class="side-panel">
+    <div class="card info-card">
+      <h2>Informasi Perangkat</h2>
+      <table>
+        <tbody id="detailBody">
+          <tr><td colspan="2" class="empty">Klik node pada diagram untuk melihat detail perangkat.</td></tr>
+        </tbody>
+      </table>
+      <div class="latency-chart-wrap" id="latencyChartWrap" style="display:none;">
+        <div class="k" style="font-size:12px;color:var(--muted);margin:10px 0 4px;">Grafik Latensi (riwayat polling)</div>
+        <canvas id="latencyChart" height="110"></canvas>
+      </div>
+    </div>
 
-    <div style="margin-top:14px;">
-      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:700;">Kabel Manual</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-        <label style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer;">
-          <input type="radio" name="cableType" value="normal" checked /> Normal (solid abu-abu)
-        </label>
-        <label style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer;">
-          <input type="radio" name="cableType" value="backup" /> Backup (dashed oranye)
-        </label>
+    <div class="card info-card">
+      <h2>Kabel Manual</h2>
+      <div class="cable-options">
+        <label><input type="radio" name="cableType" value="normal" checked /> Normal (solid abu-abu)</label>
+        <label><input type="radio" name="cableType" value="backup" /> Backup (dashed oranye)</label>
       </div>
       <div class="hint" id="cableHint">Klik 2 node: node asal lalu node tujuan.</div>
-      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;">
-        <button id="clearManualEdges" style="padding:8px 10px;border-radius:10px;background:#0f1733;border:1px solid var(--border);color:var(--text);cursor:pointer;">Hapus Semua</button>
-        <span class="k" id="pendingHint">&nbsp;</span>
+      <div class="cable-actions">
+        <button id="clearManualEdges" class="btn">Hapus Semua</button>
+        <span id="pendingHint" style="font-size:12px;color:var(--muted);">&nbsp;</span>
       </div>
+      <div style="margin-top:10px;">
+        <button id="deleteEdgeBtn" class="btn-danger" style="display:none;">Hapus Kabel Ini</button>
+      </div>
+    </div>
   </aside>
 </div>
+</div><!-- /layout-body -->
 
 <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 <script>
@@ -116,16 +177,85 @@ let manualEdgeCounter = Date.now();
 const persistedPositions = loadNodePositions();
 let persistedManualEdges = loadManualEdges();
 let currentDevices = [];
+let selectedDeviceId = null;
+let selectedEdgeId = null;
+
+// ==================== LATENCY HISTORY ====================
+const latencyHistory = new Map(); // device.id -> array sampel latensi (null = offline)
+const LATENCY_HISTORY_MAX = 60;   // ~5 menit pada polling 5 detik
+
+function recordLatencyHistory(devices) {
+  (devices || []).forEach(d => {
+    let arr = latencyHistory.get(d.id);
+    if (!arr) { arr = []; latencyHistory.set(d.id, arr); }
+    arr.push(d.status === 'online' ? d.latency : null);
+    if (arr.length > LATENCY_HISTORY_MAX) arr.shift();
+  });
+  const ids = new Set((devices || []).map(d => d.id));
+  [...latencyHistory.keys()].forEach(k => { if (!ids.has(k)) latencyHistory.delete(k); });
+}
+
+function drawLatencyChart(device) {
+  const wrap = document.getElementById('latencyChartWrap');
+  const canvas = document.getElementById('latencyChart');
+  if (!wrap || !canvas) return;
+  const samples = device ? (latencyHistory.get(device.id) || []) : [];
+  if (samples.length === 0) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 280, H = 110;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 34, r: 8, t: 10, b: 12 };
+  const vals = samples.filter(v => v != null);
+  const maxV = Math.max(10, ...vals);
+  const x = i => samples.length === 1 ? W - pad.r : pad.l + (W - pad.l - pad.r) * (i / (samples.length - 1));
+  const y = v => H - pad.b - (H - pad.t - pad.b) * (Math.min(v, maxV) / maxV);
+
+  // grid + label sumbu
+  ctx.font = '10px Arial';
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 2; g++) {
+    const v = maxV * g / 2, gy = y(v);
+    ctx.strokeStyle = '#223057';
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(W - pad.r, gy); ctx.stroke();
+    ctx.fillStyle = '#b9c7ff';
+    ctx.fillText(Math.round(v) + 'ms', 2, gy + 3);
+  }
+
+  // garis latensi; sampel null (offline) memutus garis
+  ctx.strokeStyle = '#26d07c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  let pen = false;
+  samples.forEach((v, i) => {
+    if (v == null) { pen = false; return; }
+    const px = x(i), py = y(v);
+    if (!pen) { ctx.moveTo(px, py); pen = true; } else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+
+  // titik per sampel (kuning jika warning > 100ms)
+  samples.forEach((v, i) => {
+    if (v == null) return;
+    ctx.fillStyle = v > 100 ? '#f2c94c' : '#26d07c';
+    ctx.beginPath(); ctx.arc(x(i), y(v), 2, 0, Math.PI * 2); ctx.fill();
+  });
+}
 
 // ==================== UI REFS ====================
-const detailPanel = document.getElementById('detailPanel');
+const detailBody = document.getElementById('detailBody');
 const cableHint = document.getElementById('cableHint');
 const pendingHint = document.getElementById('pendingHint');
 const liveBadge = document.getElementById('liveBadge');
 
 // ==================== API HELPER ====================
 async function fetchDevices() {
-  const res = await fetch('/devices');
+  const res = await fetch('/devices/test');
   if (!res.ok) throw new Error('Gagal mengambil data');
   return await res.json();
 }
@@ -169,6 +299,7 @@ function latencyToWarning(status, latency) {
 
 function getNodeColor(device) {
   if (!device || !device.status) return '#ff4d4d';
+  if (device.status === 'unknown') return '#9aa4b2';
   if (device.status === 'online') {
     return latencyToWarning(device.status, device.latency) ? '#f2c94c' : '#26d07c';
   }
@@ -186,9 +317,112 @@ function statusClass(device) {
   return 'offline';
 }
 
+// ==================== AGENT STATUS ====================
+let agentOnline = false;
+
+function applyAgentState() {
+  const banner = document.getElementById('agentBanner');
+  if (banner) banner.style.display = agentOnline ? 'none' : 'block';
+  if (liveBadge) {
+    liveBadge.className = 'status-badge ' + (agentOnline ? 'online' : 'warning');
+    liveBadge.textContent = agentOnline ? 'LIVE' : 'AGENT OFF';
+  }
+}
+
+async function pollAgentStatus() {
+  try {
+    const res = await fetch('/agent/status');
+    if (!res.ok) throw new Error('status gagal');
+    const data = await res.json();
+    agentOnline = !!data.online;
+  } catch (e) {
+    agentOnline = false;
+  }
+  applyAgentState();
+  updateSidebarFoot();
+}
+
+// Info kecil di bawah sidebar: status agent + jumlah device.
+async function updateSidebarFoot() {
+  try {
+    const dot = document.getElementById('sidebarAgentDot');
+    const text = document.getElementById('sidebarAgentText');
+    if (dot) dot.className = 'agent-dot ' + (agentOnline ? 'online' : 'offline');
+    if (text) text.innerHTML = agentOnline ? 'Agent <strong>online</strong>' : 'Agent <strong>offline</strong>';
+    const devRes = await fetch('/devices/test');
+    const devices = devRes.ok ? await devRes.json() : [];
+    const cnt = document.getElementById('sidebarDeviceCount');
+    if (cnt) cnt.textContent = Array.isArray(devices) ? devices.length : '-';
+  } catch (e) { /* biarkan nilai terakhir */ }
+}
+
+// ==================== AUTH UI ====================
+let loggedIn = false;
+
+function renderAuthArea() {
+  const area = document.getElementById('authArea');
+  if (!area) return;
+  if (loggedIn) {
+    area.innerHTML = '<span class="auth-badge">admin</span>' +
+      '<button class="auth-btn outline" id="logoutBtn">Logout</button>';
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try { await fetch('/logout', { method: 'POST' }); } catch (e) {}
+      window.location.reload();
+    });
+  } else {
+    area.innerHTML = '<a class="auth-btn" href="/login.html">Login</a>';
+  }
+}
+
+async function pollSession() {
+  try {
+    const res = await fetch('/session');
+    if (res.ok) {
+      const data = await res.json();
+      loggedIn = !!data.loggedIn;
+    } else {
+      loggedIn = false;
+    }
+  } catch (e) {
+    loggedIn = false;
+  }
+  renderAuthArea();
+}
+
+// Kalau agent offline: status device ditampilkan unknown/abu-abu.
+function viewDevice(device) {
+  if (agentOnline) return device;
+  return { ...device, status: 'unknown', latency: null };
+}
+
+function renderDetail(device) {
+  if (!device) {
+    detailBody.innerHTML = '<tr><td colspan="2" class="empty">Klik node pada diagram untuk melihat detail perangkat.</td></tr>';
+    selectedDeviceId = null;
+    const wrap = document.getElementById('latencyChartWrap');
+    if (wrap) wrap.style.display = 'none';
+    return;
+  }
+  selectedDeviceId = device.id;
+  const cls = statusClass(device);
+  const rows = [
+    ['Nama', escapeHtml(device.nama || '-')],
+    ['IP', escapeHtml(device.ip || '-')],
+    ['Lokasi', escapeHtml(device.lokasi || '-')],
+    ['Status', '<span class="status-badge ' + cls + '">' + escapeHtml(device.status || '-') + '</span>'],
+    ['Latensi', formatLatency(device.latency)],
+  ];
+  detailBody.innerHTML = rows.map(([k, v]) =>
+    '<tr><th>' + k + '</th><td>' + v + '</td></tr>'
+  ).join('');
+  drawLatencyChart(device);
+}
+
 // ==================== RENDER TOPOLOGY ====================
-function renderTopology(devices) {
-  currentDevices = devices;
+function renderTopology(rawDevices) {
+  // Kalau agent offline, tampilkan semua node sebagai unknown/abu-abu.
+  const devices = agentOnline ? rawDevices : (rawDevices || []).map(viewDevice);
+  currentDevices = rawDevices || [];
   const posById = persistedPositions || {};
   const existingIds = new Set(nodes.getIds().map(String));
 
@@ -295,7 +529,37 @@ document.getElementById('clearManualEdges').addEventListener('click', () => {
   persistedManualEdges = [];
   saveManualEdges(persistedManualEdges);
   pendingFromNodeId = null;
+  selectedEdgeId = null;
+  updateEdgeAction();
   updateCableHint();
+});
+
+// ==================== PILIH & HAPUS KABEL ====================
+function updateEdgeAction() {
+  const btn = document.getElementById('deleteEdgeBtn');
+  if (btn) btn.style.display = selectedEdgeId != null ? 'inline-block' : 'none';
+}
+
+document.getElementById('deleteEdgeBtn').addEventListener('click', () => {
+  if (selectedEdgeId == null) return;
+  const e = edges.get(selectedEdgeId);
+  if (e) {
+    edges.remove(selectedEdgeId);
+    // Hapus satu entri yang cocok dari penyimpanan (pencocokan by from/to/cableType,
+    // karena ID edge di-generate ulang tiap sesi).
+    const cableType = e._cableType === 'backup' ? 'backup' : 'normal';
+    const idx = persistedManualEdges.findIndex(x =>
+      String(x.from) === String(e.from) &&
+      String(x.to) === String(e.to) &&
+      (x.cableType === 'backup' ? 'backup' : 'normal') === cableType
+    );
+    if (idx !== -1) {
+      persistedManualEdges.splice(idx, 1);
+      saveManualEdges(persistedManualEdges);
+    }
+  }
+  selectedEdgeId = null;
+  updateEdgeAction();
 });
 
 // ==================== POLL + FOCUS ====================
@@ -309,6 +573,11 @@ async function poll() {
   try {
     const devices = await fetchDevices();
     renderTopology(devices);
+    recordLatencyHistory(devices);
+    if (selectedDeviceId != null) {
+      const sel = devices.find(d => d.id === selectedDeviceId);
+      if (sel) renderDetail(sel); else renderDetail(null);
+    }
 
     if (focusNodeId) {
       const nid = Number(focusNodeId);
@@ -316,16 +585,7 @@ async function poll() {
         network.selectNodes([nid], false);
         network.focus(nid, { scale: 1.2, animation: true });
         const device = devices.find(d => d.id === nid);
-        if (device) {
-          const cls = statusClass(device);
-          detailPanel.innerHTML = [
-            '<div class="row"><div class="k">Nama</div><div>' + escapeHtml(device.nama || '-') + '</div>',
-            '<div class="row"><div class="k">IP</div><div>' + escapeHtml(device.ip || '-') + '</div>',
-            '<div class="row"><div class="k">Lokasi</div><div>' + escapeHtml(device.lokasi || '-') + '</div>',
-            '<div class="row"><div class="k">Status</div><div><span class="status-badge ' + cls + '">' + escapeHtml(device.status || '-') + '</span></div>',
-            '<div class="row"><div class="k">Latensi</div><div>' + formatLatency(device.latency) + '</div>',
-          ].join('');
-        }
+        if (device) renderDetail(device);
       }
       focusNodeId = null;
     }
@@ -334,6 +594,23 @@ async function poll() {
 
 // ==================== NETWORK EVENTS ====================
 network.on('click', function(params) {
+  // ==== Klik kabel: pilih kabel, tampilkan opsi "Hapus Kabel Ini" ====
+  if (params.edges && params.edges.length > 0) {
+    const eid = params.edges[0];
+    const e = edges.get(eid);
+    if (e && e._kind === 'manual') {
+      selectedEdgeId = eid;
+      pendingFromNodeId = null;
+      updateCableHint();
+      updateEdgeAction();
+      return;
+    }
+  }
+
+  // ==== Klik node / area kosong: batalkan pilihan kabel ====
+  selectedEdgeId = null;
+  updateEdgeAction();
+
   try { network.unselectAll(); } catch(e) {}
 
   if (!params.nodes || params.nodes.length === 0) return;
@@ -341,14 +618,7 @@ network.on('click', function(params) {
   const device = currentDevices.find(x => String(x.id) === String(id));
   if (!device) return;
 
-  const cls = statusClass(device);
-  detailPanel.innerHTML = [
-    '<div class="row"><div class="k">Nama</div><div>' + escapeHtml(device.nama || '-') + '</div>',
-    '<div class="row"><div class="k">IP</div><div>' + escapeHtml(device.ip || '-') + '</div>',
-    '<div class="row"><div class="k">Lokasi</div><div>' + escapeHtml(device.lokasi || '-') + '</div>',
-    '<div class="row"><div class="k">Status</div><div><span class="status-badge ' + cls + '">' + escapeHtml(device.status || '-') + '</span></div>',
-    '<div class="row"><div class="k">Latensi</div><div>' + formatLatency(device.latency) + '</div>',
-  ].join('');
+  renderDetail(device);
 
   // Cable logic: click 1 = from, click 2 = to
   if (pendingFromNodeId === null) {
@@ -419,7 +689,11 @@ renderLiveTimer();
 setInterval(renderLiveTimer, 1000);
 
 // ==================== START ====================
+pollSession();
+pollAgentStatus();
 poll();
+setInterval(pollSession, 5000);
+setInterval(pollAgentStatus, 5000);
 setInterval(poll, 5000);
 </script>
 </body>

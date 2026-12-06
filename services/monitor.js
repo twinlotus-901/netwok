@@ -1,70 +1,23 @@
-const { prisma } = require('../prisma/client');
-const ping = require('ping');
+// ============================================================
+// TIDAK DIPAKAI LAGI DI SERVER.
+// Logika ping ICMP dipindahkan ke agent/agent.js (agent berjalan
+// di laptop dalam jaringan lokal, tanpa Docker). File ini hanya
+// disimpan sebagai referensi agar require() lama tidak error.
+// ============================================================
 
 /**
- * Monitor semua perangkat dengan ICMP ping setiap 5 detik.
- * Update status (online/offline) dan latency ke database.
+ * (USANG) Dulu: monitor semua perangkat dengan ICMP ping tiap 5 detik.
+ * Sekarang tidak melakukan apa-apa; logika ping pindah ke agent/agent.js.
  */
 async function monitorDevices() {
-  try {
-    const devices = await prisma.device.findMany();
-
-    if (devices.length === 0) {
-      return;
-    }
-
-    await Promise.all(
-      devices.map(async (device) => {
-        try {
-          const res = await ping.promise.probe(device.ip, { timeout: 2 });
-
-          let latency = null;
-          if (res.alive) {
-            if (typeof res.time === 'number' && Number.isFinite(res.time)) {
-              latency = Math.round(res.time);
-            } else if (typeof res.time === 'string') {
-              const n = Number(res.time);
-              latency = Number.isFinite(n) ? Math.round(n) : null;
-            }
-          }
-
-          await prisma.device.update({
-            where: { id: device.id },
-            data: {
-              status: res.alive ? 'online' : 'offline',
-              latency: res.alive ? latency : null,
-            },
-          });
-        } catch (pingError) {
-          // Jika ping gagal, set offline
-          await prisma.device.update({
-            where: { id: device.id },
-            data: {
-              status: 'offline',
-              latency: null,
-            },
-          });
-        }
-      })
-    );
-  } catch (error) {
-    console.error('monitorDevices error:', error.message);
-  }
+  console.warn('monitorDevices() usang — tidak melakukan apa pun. Lihat agent/agent.js.');
 }
 
 /**
- * Mulai monitoring interval.
- * @param {number} intervalMs - Interval dalam milidetik (default: 5000)
+ * (USANG) Dulu: mulai interval monitoring. Tidak dipanggil dari server.js lagi.
  */
 function startMonitoring(intervalMs = 5000) {
-  // Jalankan langsung sekali
-  monitorDevices();
-
-  // Lalu jalankan tiap interval
-  setInterval(monitorDevices, intervalMs);
-
-  console.log(`Monitoring dimulai: setiap ${intervalMs / 1000} detik.`);
+  console.log('startMonitoring usang: monitoring sekarang dilakukan oleh agent/.');
 }
 
 module.exports = { monitorDevices, startMonitoring };
-

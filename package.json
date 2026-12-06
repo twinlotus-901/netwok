@@ -4,6 +4,7 @@
   "description": "Realtime monitoring perangkat jaringan menggunakan Node.js, Express, Prisma, dan MySQL.",
   "main": "server.js",
   "scripts": {
+    "setup": "node scripts/setup-env.js",
     "start": "npx prisma generate && node server.js",
     "migrate": "npx prisma migrate dev --name init",
     "postinstall": "npx prisma generate"
@@ -11,10 +12,10 @@
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.9.0",
     "@prisma/client": "7.7",
+    "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "express": "^4.19.2",
-    "mariadb": "^3.5.3",
-    "mysql2": "^3.23.0",
+    "express-session": "^1.19.0",
     "ping": "^0.4.4",
     "prisma": "7.7"
   },

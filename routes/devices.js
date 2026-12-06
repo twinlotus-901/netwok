@@ -2,6 +2,12 @@ const express = require('express');
 const router = express.Router();
 const { prisma } = require('../prisma/client');
 
+// Middleware: aksi tulis (POST/PUT/DELETE) wajib login admin.
+function requireLogin(req, res, next) {
+  if (req.session && req.session.admin) return next();
+  return res.status(401).json({ error: 'Aksi ini wajib login admin. Buka /login terlebih dahulu.' });
+}
+
 // GET /devices - Ambil semua perangkat
 router.get('/', async (req, res) => {
   try {
@@ -15,8 +21,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST /devices - Tambah perangkat baru
-router.post('/', async (req, res) => {
+// POST /devices - Tambah perangkat baru (wajib login)
+router.post('/', requireLogin, async (req, res) => {
   try {
     const { nama, ip, lokasi } = req.body || {};
 
@@ -41,13 +47,23 @@ router.post('/', async (req, res) => {
       return res.status(409).json({ error: 'IP sudah terdaftar.' });
     }
 
+    // Tentukan ID berikutnya = MAX(id) + 1 (atau 1 jika tabel kosong)
+    // supaya AUTO_INCREMENT yang mungkin sudah "loncat" tidak membuat lubang baru.
+    const { _max } = await prisma.device.aggregate({ _max: { id: true } });
+    const newId = (_max.id || 0) + 1;
+
     const device = await prisma.device.create({
       data: {
+        id: newId,
         nama: nama.trim(),
         ip: ip.trim(),
         lokasi: lokasi && typeof lokasi === 'string' ? lokasi.trim() : null,
       },
     });
+
+    // Jaga AUTO_INCREMENT tetap >= newId+1 agar konsisten setelah delete yang me-reindex.
+    const total = await prisma.device.count();
+    await prisma.$executeRawUnsafe(`ALTER TABLE devices AUTO_INCREMENT = ${total + 1}`);
 
     res.status(201).json(device);
   } catch (error) {
@@ -57,8 +73,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT /devices/:id - Ubah IP perangkat
-router.put('/:id', async (req, res) => {
+// PUT /devices/:id - Ubah IP perangkat (wajib login)
+router.put('/:id', requireLogin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id) || id <= 0) {
@@ -105,11 +121,11 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE /devices/:id - Hapus perangkat
-router.delete('/:id', async (req, res) => {
+// DELETE /devices/:id - Hapus perangkat (wajib login)
+router.delete('/:id', requireLogin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
-    if (isNaN(id) || id <= 0) {
+    if (isNaN(id)) {
       return res.status(400).json({ error: 'ID perangkat tidak valid.' });
     }
 
@@ -118,7 +134,15 @@ router.delete('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Perangkat tidak ditemukan.' });
     }
 
-    await prisma.device.delete({ where: { id } });
+    // Hapus + re-index sisa ID jadi 1..N berurutan, lalu reset AUTO_INCREMENT.
+    // Dilakukan dalam satu transaksi agar konsisten jika ada kegagalan.
+    await prisma.$transaction([
+      prisma.device.delete({ where: { id } }),
+      prisma.$executeRawUnsafe('SET @i := 0'),
+      prisma.$executeRawUnsafe('UPDATE devices SET id = (@i := @i + 1) ORDER BY id ASC'),
+    ]);
+    const remaining = await prisma.device.count();
+    await prisma.$executeRawUnsafe(`ALTER TABLE devices AUTO_INCREMENT = ${remaining + 1}`);
 
     res.json({ message: 'Perangkat berhasil dihapus.', id });
   } catch (error) {

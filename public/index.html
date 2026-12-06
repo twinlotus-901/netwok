@@ -17,19 +17,25 @@
       --warning:#f2c94c;
     }
     *{box-sizing:border-box}
-    body{font-family:Arial, Helvetica, sans-serif;margin:20px;background:var(--bg);color:var(--text)}
-    h1{margin:0 0 14px;font-size:20px;display:flex;align-items:center;gap:10px}
-    a.topo{color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:8px 10px;border-radius:10px;background:#0f1733;font-size:12px}
-    .card{background:var(--card);padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid var(--border)}
+    body{font-family:Arial, Helvetica, sans-serif;margin:0;background:var(--bg);color:var(--text)}
+    .layout-body{padding:20px}
+    .dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .dashboard-card{background:#0f1733;border:1px solid var(--border);border-radius:12px;padding:20px;min-height:110px;display:flex;flex-direction:column;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:border-color .2s}
+    .dashboard-card:hover{border-color:#33477f}
+    h1{margin:0;font-size:20px}
+    .card{background:var(--card);padding:18px;border-radius:12px;margin-bottom:16px;border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.25)}
     table{width:100%;border-collapse:collapse}
-    th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left}
+    tbody tr{transition:background .15s}
+    tbody tr:hover{background:#16203f}
     th{color:var(--muted);font-weight:600;font-size:13px}
     .row{display:flex;gap:12px;flex-wrap:wrap}
     .row>div{flex:1;min-width:200px}
     label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
     input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:#0f1733;color:var(--text);outline:none}
     input:focus{border-color:var(--online)}
-    button{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#1f2b55;color:var(--text);cursor:pointer}
+    input,button{font-family:inherit}
+    button{padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:#1f2b55;color:var(--text);cursor:pointer;transition:background .15s}
     button:hover{background:#25336a}
     .actions{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
     .small{font-size:12px;color:var(--muted)}
@@ -38,50 +44,117 @@
     .offline{color:var(--offline);font-weight:700}
     .warning{color:var(--warning);font-weight:700}
     .details{white-space:pre-wrap;background:#0f1733;border:1px dashed var(--border);padding:12px;border-radius:10px;min-height:80px}
-    .status-badge{display:inline-block;padding:4px 8px;border-radius:999px;font-weight:700;font-size:12px}
+    .status-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12px}
     .status-badge.online{background:rgba(38,208,124,.15);color:var(--online);border:1px solid rgba(38,208,124,.35)}
     .status-badge.offline{background:rgba(255,77,77,.15);color:var(--offline);border:1px solid rgba(255,77,77,.35)}
     .status-badge.warning{background:rgba(242,201,76,.15);color:var(--warning);border:1px solid rgba(242,201,76,.35)}
-    .btn-danger{background:#5c1a1a;border-color:#8a2e2e}
-    .btn-danger:hover{background:#7a2222}
+    .agent-banner{display:none;background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.4);border-left:4px solid var(--offline);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px}
+    .agent-banner .agent-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--offline);margin-right:8px}
+    .status-badge.unknown{background:rgba(154,164,178,.15);color:#9aa4b2;border:1px solid rgba(154,164,178,.4)}
+    .login-hint{font-size:12px;color:var(--muted);font-style:italic}
+
+    /* Tabel responsif di HP: baris bisa discroll horizontal */
+    .table-wrap{overflow-x:auto}
+    @media (max-width:560px){
+      .dashboard-grid{grid-template-columns:1fr}
+      .row>div{min-width:100%}
+    }
   </style>
 </head>
 <body>
+<div id="sidebar" class="sidebar">
+  <div class="sidebar-brand">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#26d07c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg>
+    <div>
+      <span class="brand-name">NetMon</span>
+      <span class="brand-sub">Network Monitor</span>
+    </div>
+  </div>
+  <nav class="sidebar-menu">
+    <a href="/index.html" class="active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>Dashboard</span>
+    </a>
+    <a href="/topology.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 6.5 17M12 11.5l5.5 5.5"/></svg>
+      <span>Topology</span>
+    </a>
+    <a href="/alert.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v4l-1.6 3.2a1 1 0 0 0 .9 1.8h13.4a1 1 0 0 0 .9-1.8L18 13V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+      <span>Alert</span>
+    </a>
+  </nav>
+  <div class="sidebar-foot">
+    <div><span class="agent-dot offline" id="sidebarAgentDot"></span><span id="sidebarAgentText">Agent: memuat...</span></div>
+    <div>Perangkat: <strong id="sidebarDeviceCount">-</strong></div>
+  </div>
+</div>
 
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
-  <h1 style="margin:0">Network Monitor Realtime</h1>
-  <a class="topo" href="/topology.html">Topology</a>
+<div class="layout-body">
+<header class="page-header">
+<h1>Network Monitor Realtime</h1>
+<div class="spacer"></div>
+<div class="header-cluster">
   <div id="liveBadge" class="status-badge online">LIVE</div>
-  <span id="liveMeta" style="font-size:12px;color:var(--muted);font-family:monospace">00:00:00</span>
+  <span id="liveMeta" class="live-timer" style="font-size:12px;color:var(--muted);font-family:monospace">00:00:00</span>
+  <span id="authArea" class="auth-area"></span>
+</div>
+</header>
+
+<div id="agentBanner" class="agent-banner">
+  <span class="agent-dot"></span>
+  <strong>Agent offline</strong> — data status tidak terbaru. Agent di jaringan lokal tidak melapor ke server.
 </div>
 
 <div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
     <span class="small">Update otomatis tiap 5 detik</span>
-    <span class="small">Terakhir update: <span id="lastUpdate">-</span>
+    <span class="small">Terakhir update: <span id="lastUpdate">-</span></span>
   </div>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:60px">ID</th>
-        <th>Nama</th>
-        <th style="width:150px">IP</th>
-        <th>Lokasi</th>
-        <th style="width:90px">Status</th>
-        <th style="width:90px">Latensi</th>
-        <th style="width:80px">Aksi</th>
-      </tr>
-    </thead>
-    <tbody id="deviceBody"></tbody>
-  </table>
+  <div class="dashboard-grid">
+    <div class="dashboard-card">
+      <div class="small">Online</div>
+      <div id="cntOnline" style="font-size:32px;color:var(--online);">0</div>
+    </div>
+    <div class="dashboard-card">
+      <div class="small">Warning</div>
+      <div id="cntWarning" style="font-size:32px;color:var(--warning);">0</div>
+    </div>
+    <div class="dashboard-card">
+      <div class="small">Offline</div>
+      <div id="cntOffline" style="font-size:32px;color:var(--offline);">0</div>
+    </div>
+  </div>
 </div>
 
 <div class="card">
   <h2 style="margin:0 0 10px;font-size:16px;">Detail Perangkat</h2>
   <div class="details" id="detailPanel">Klik baris perangkat untuk melihat detail.</div>
+</div>
+
+<div class="card">
+  <h2 style="margin:0 0 10px;font-size:16px;">Daftar Perangkat</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nama</th>
+        <th>IP</th>
+        <th>Lokasi</th>
+        <th>Status</th>
+        <th>Latency</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="deviceBody"></tbody>
+  </table>
+</div>
+</div>
 
 <div class="card">
   <h2 style="margin:0 0 10px;font-size:16px;">Form Tambah Perangkat</h2>
+  <div id="addGate" data-requires-login>
   <form id="addForm" class="row" onsubmit="return false;">
     <div><label for="addNama">Nama perangkat</label><input id="addNama" placeholder="contoh: Router Kantor" required /></div>
     <div><label for="addIp">IP (IPv4)</label><input id="addIp" placeholder="contoh: 192.168.1.10" required /></div>
@@ -89,15 +162,18 @@
     <div class="actions"><button type="submit">Tambah</button></div>
   </form>
   <div id="addMsg" class="small muted" style="margin-top:10px;"></div>
+  </div>
 
 <div class="card">
   <h2 style="margin:0 0 10px;font-size:16px;">Form Ubah IP</h2>
+  <div id="editGate" data-requires-login>
   <form id="editForm" class="row" onsubmit="return false;">
     <div><label for="editId">ID perangkat</label><input id="editId" type="number" min="1" required placeholder="contoh: 1" /><div class="small">Isi sesuai ID pada tabel.</div>
     <div><label for="editIp">IP baru (IPv4)</label><input id="editIp" placeholder="contoh: 192.168.1.20" required /></div>
     <div class="actions"><button type="submit">Simpan</button></div>
   </form>
   <div id="editMsg" class="small muted" style="margin-top:10px;"></div>
+  </div>
 
 <script>
 // ==================== UI REFS ====================
@@ -124,14 +200,132 @@ function statusClass(device) {
   return 'offline';
 }
 
+// ==================== AGENT STATUS ====================
+let agentOnline = false; // dianggap offline sampai /agent/status bilang online
+
+function applyAgentState() {
+  const banner = document.getElementById('agentBanner');
+  const liveBadge = document.getElementById('liveBadge');
+  if (banner) banner.style.display = agentOnline ? 'none' : 'block';
+  if (liveBadge) {
+    liveBadge.className = 'status-badge ' + (agentOnline ? 'online' : 'warning');
+    liveBadge.textContent = agentOnline ? 'LIVE' : 'AGENT OFF';
+  }
+}
+
+// ==================== AUTH UI ====================
+let loggedIn = false;
+
+function renderAuthArea() {
+  const area = document.getElementById('authArea');
+  if (!area) return;
+  if (loggedIn) {
+    area.innerHTML = '<span class="auth-badge">admin</span>' +
+      '<button class="auth-btn outline" id="logoutBtn">Logout</button>';
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try { await fetch('/logout', { method: 'POST' }); } catch (e) {}
+      window.location.reload();
+    });
+  } else {
+    area.innerHTML = '<a class="auth-btn" href="/login.html">Login</a>';
+  }
+}
+
+async function pollSession() {
+  try {
+    const res = await fetch('/session');
+    if (res.ok) {
+      const data = await res.json();
+      loggedIn = !!data.loggedIn;
+    } else {
+      loggedIn = false;
+    }
+  } catch (e) {
+    loggedIn = false;
+  }
+  renderAuthArea();
+  renderManagementGate();
+}
+
+// Aksi tulis hanya untuk admin; kalau belum login tampilkan teks pengganti.
+function renderManagementGate() {
+  document.querySelectorAll('[data-requires-login]').forEach((el) => {
+    if (loggedIn) { el.style.display = ''; return; }
+    const hint = document.createElement('span');
+    hint.className = 'login-hint';
+    hint.textContent = 'Login sebagai admin untuk mengelola perangkat';
+    el.replaceWith(hint);
+  });
+  document.querySelectorAll('.btn-danger[data-requires-login-btn]').forEach((btn) => {
+    btn.disabled = !loggedIn;
+    btn.title = loggedIn ? '' : 'Login sebagai admin untuk mengelola perangkat';
+  });
+}
+
+// 401 dari POST/PUT/DELETE /devices -> arahkan ke halaman login.
+function handleAuthError(err) {
+  if (err && (err.status === 401 || err.authRequired)) {
+    window.location.href = '/login.html';
+    return true;
+  }
+  return false;
+}
+
+async function pollAgentStatus() {
+  try {
+    const res = await fetch('/agent/status');
+    if (!res.ok) throw new Error('status gagal');
+    const data = await res.json();
+    agentOnline = !!data.online;
+  } catch (e) {
+    agentOnline = false;
+  }
+  applyAgentState();
+  updateSidebarFoot();
+}
+
+// Info kecil di bawah sidebar: status agent + jumlah device.
+async function updateSidebarFoot() {
+  try {
+    const dot = document.getElementById('sidebarAgentDot');
+    const text = document.getElementById('sidebarAgentText');
+    if (dot) dot.className = 'agent-dot ' + (agentOnline ? 'online' : 'offline');
+    if (text) text.innerHTML = agentOnline ? 'Agent <strong>online</strong>' : 'Agent <strong>offline</strong>';
+    const devRes = await fetch('/devices/test');
+    const devices = devRes.ok ? await devRes.json() : [];
+    const cnt = document.getElementById('sidebarDeviceCount');
+    if (cnt) cnt.textContent = Array.isArray(devices) ? devices.length : '-';
+  } catch (e) { /* biarkan nilai terakhir */ }
+}
+
+// Kalau agent offline: semua status device ditampilkan unknown/abu-abu.
+function viewDevice(device) {
+  if (agentOnline) return device;
+  return { ...device, status: 'unknown', latency: null };
+}
+
 function formatLatency(ms) {
   if (ms == null) return '-';
   return Math.round(Number(ms) * 100) / 100 + ' ms';
 }
 
+function renderCounts(devices) {
+  let online = 0, warning = 0, offline = 0, unknown = 0;
+  (devices || []).forEach(d => {
+    if (!agentOnline) { unknown++; return; }
+    const cls = statusClass(d);
+    if (cls === 'warning') warning++;
+    else if (cls === 'online') online++;
+    else offline++;
+  });
+  document.getElementById('cntOnline').textContent = online;
+  document.getElementById('cntWarning').textContent = warning;
+  document.getElementById('cntOffline').textContent = offline;
+}
+
 // ==================== API HELPERS ====================
 async function fetchDevices() {
-  const res = await fetch('/devices');
+  const res = await fetch('/devices/test');
   if (!res.ok) throw new Error('Gagal mengambil data');
   return await res.json();
 }
@@ -143,6 +337,7 @@ async function addDevice(nama, ip, lokasi) {
     body: JSON.stringify({ nama, ip, lokasi: lokasi || null }),
   });
   const data = await res.json();
+  if (res.status === 401) { const e = new Error(data.error || 'Wajib login'); e.authRequired = true; throw e; }
   if (!res.ok) throw new Error(data.error || 'Gagal menambah');
   return data;
 }
@@ -154,6 +349,7 @@ async function updateDeviceIp(id, ip) {
     body: JSON.stringify({ ip }),
   });
   const data = await res.json();
+  if (res.status === 401) { const e = new Error(data.error || 'Wajib login'); e.authRequired = true; throw e; }
   if (!res.ok) throw new Error(data.error || 'Gagal mengubah IP');
   return data;
 }
@@ -163,6 +359,7 @@ async function deleteDevice(id) {
     method: 'DELETE',
   });
   const data = await res.json();
+  if (res.status === 401) { const e = new Error(data.error || 'Wajib login'); e.authRequired = true; throw e; }
   if (!res.ok) throw new Error(data.error || 'Gagal menghapus');
   return data;
 }
@@ -174,11 +371,12 @@ function renderDevices(devices) {
     deviceBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Belum ada perangkat. Tambahkan melalui form di bawah.</td></tr>';
     return;
   }
-  devices.forEach(d => {
+  devices.forEach(rawDevice => {
+    const d = viewDevice(rawDevice);
     const tr = document.createElement('tr');
     tr.style.cursor = 'pointer';
 
-    const cls = statusClass(d);
+    const cls = agentOnline ? statusClass(d) : 'unknown';
 
     const tdId = document.createElement('td');
     tdId.textContent = d.id;
@@ -202,22 +400,27 @@ function renderDevices(devices) {
     tdLatency.textContent = formatLatency(d.latency);
 
     const tdAksi = document.createElement('td');
-    const deleteBtn = document.createElement('button');
-    deleteBtn.className = 'btn-danger';
-    deleteBtn.textContent = 'Hapus';
-    deleteBtn.style.padding = '6px 10px';
-    deleteBtn.style.fontSize = '12px';
-    deleteBtn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      if (!confirm('Hapus perangkat "' + d.nama + '" (ID: ' + d.id + ')?')) return;
-      try {
-        await deleteDevice(d.id);
-        await poll();
-      } catch (err) {
-        alert('Error: ' + err.message);
-      }
-    });
-    tdAksi.appendChild(deleteBtn);
+    if (loggedIn) {
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'btn-danger';
+      deleteBtn.textContent = 'Hapus';
+      deleteBtn.style.padding = '6px 10px';
+      deleteBtn.style.fontSize = '12px';
+      deleteBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!confirm('Hapus perangkat "' + d.nama + '" (ID: ' + d.id + ')?')) return;
+        try {
+          await deleteDevice(d.id);
+          await poll();
+        } catch (err) {
+          if (handleAuthError(err)) return;
+          alert('Error: ' + err.message);
+        }
+      });
+      tdAksi.appendChild(deleteBtn);
+    } else {
+      tdAksi.innerHTML = '<span class="login-hint">Login sebagai admin</span>';
+    }
 
     tr.appendChild(tdId);
     tr.appendChild(tdNama);
@@ -248,6 +451,7 @@ async function poll() {
   try {
     const devices = await fetchDevices();
     renderDevices(devices);
+    renderCounts(devices);
     lastUpdateEl.textContent = new Date().toLocaleTimeString();
   } catch(e) {
     // ignore
@@ -278,6 +482,7 @@ document.getElementById('addForm').addEventListener('submit', async () => {
     document.getElementById('addForm').reset();
     await poll();
   } catch (err) {
+    if (handleAuthError(err)) return;
     addMsg.textContent = 'Gagal: ' + err.message;
     addMsg.style.color = '#ff4d4d';
   }
@@ -310,6 +515,7 @@ document.getElementById('editForm').addEventListener('submit', async () => {
     document.getElementById('editForm').reset();
     await poll();
   } catch (err) {
+    if (handleAuthError(err)) return;
     editMsg.textContent = 'Gagal: ' + err.message;
     editMsg.style.color = '#ff4d4d';
   }
@@ -330,7 +536,11 @@ renderLiveTimer();
 setInterval(renderLiveTimer, 1000);
 
 // ==================== START ====================
+pollSession();
+pollAgentStatus();
 poll();
+setInterval(pollSession, 5000);
+setInterval(pollAgentStatus, 5000);
 setInterval(poll, 5000);
 </script>
 </body>

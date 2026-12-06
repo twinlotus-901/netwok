@@ -4,7 +4,6 @@ generator client {
 
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL")
 }
 
 model Device {
@@ -17,4 +16,23 @@ model Device {
   updatedAt DateTime @updatedAt
 
   @@map("devices")
+}
+
+model EndDevice {
+  id        Int      @id @default(autoincrement())
+  ip        String   @db.VarChar(50)
+  hostname  String?  @db.VarChar(100)
+  mac       String?  @db.VarChar(20)
+  ap        String?  @db.VarChar(50)
+  createdAt DateTime @default(now())
+
+  @@unique([ip, ap])
+  @@map("end_devices")
+}
+
+model AgentStatus {
+  id       Int      @id @default(1)
+  lastSeen DateTime @default(now())
+
+  @@map("agent_status")
 }
